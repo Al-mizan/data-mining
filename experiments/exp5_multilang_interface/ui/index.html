@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PGCB Data Mining Workbench — Multi-Language Execution Interface</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">DM</div>
+      <div>
+        <h1>PGCB Data Mining Workbench</h1>
+        <p class="subtitle">Multi-language individual application module execution interface · Experiment 5</p>
+      </div>
+    </div>
+    <div id="status-pills" class="status-pills" aria-live="polite">
+      <span class="pill">Loading registry…</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="rail">
+      <section class="card">
+        <div class="card-head">
+          <h2>Dataset</h2>
+          <span id="dataset-compat-badge" class="badge badge-neutral">checking…</span>
+        </div>
+        <label class="field-label" for="dataset-select">Workspace CSV (<span class="mono">data/</span>)</label>
+        <select id="dataset-select" class="input"></select>
+        <p id="dataset-meta" class="hint-text"></p>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Application Modules</h2>
+          <span class="muted mono">registry.json</span>
+        </div>
+        <div id="module-list" class="module-list" role="radiogroup" aria-label="Application Modules"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2>Module Parameters</h2>
+          <span class="muted">Dynamic schema</span>
+        </div>
+        <form id="params-form" class="params-form"></form>
+        <div class="cmd-wrap">
+          <span class="field-label">Subprocess Command Preview</span>
+          <pre id="cmd-preview" class="cmd-preview"></pre>
+        </div>
+        <div class="action-row">
+          <button id="btn-run" type="button" class="btn btn-primary">Execute Module</button>
+          <button id="btn-compile" type="button" class="btn btn-secondary" hidden>Compile</button>
+        </div>
+      </section>
+    </aside>
+
+    <section class="workspace card">
+      <div class="tabs-bar">
+        <nav class="tabs" role="tablist" aria-label="Workbench Views">
+          <button class="tab is-active" role="tab" aria-selected="true" data-tab="results">Results &amp; Metrics</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="trace">Execution Trace (IPC)</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="dataset">Dataset Preview</button>
+          <button class="tab" role="tab" aria-selected="false" data-tab="architecture">System Architecture</button>
+        </nav>
+        <span id="last-run-meta" class="muted mono">Ready — select a module and execute</span>
+      </div>
+
+      <div id="tab-results" class="tab-panel is-active" role="tabpanel">
+        <div id="results-empty" class="empty-state">
+          <h3>No module executed yet</h3>
+          <p>Select an <strong>Application Module</strong> on the left, adjust parameters, and click <strong>Execute Module</strong> to spawn an isolated subprocess and render its standardized JSON output.</p>
+        </div>
+        <div id="results-error" class="alert-error" hidden></div>
+        <div id="results-content" hidden>
+          <div id="kpi-grid" class="kpi-grid"></div>
+          <div id="artifacts-container" class="artifacts-container"></div>
+        </div>
+      </div>
+
+      <div id="tab-trace" class="tab-panel" role="tabpanel" hidden>
+        <div id="trace-empty" class="empty-state">
+          <h3>No IPC trace recorded yet</h3>
+          <p>Subprocess command arguments, lazy compilation steps, latency, exit codes, and raw JSON <span class="mono">stdout</span>/<span class="mono">stderr</span> appear here after each execution.</p>
+        </div>
+        <div id="trace-content" hidden>
+          <div class="trace-meta-grid" id="trace-meta-grid"></div>
+          <div id="trace-compile-box" class="sub-box" hidden>
+            <h4>Compilation Step</h4>
+            <pre id="trace-compile-pre" class="code-pre"></pre>
+          </div>
+          <div class="sub-box">
+            <h4>Stderr</h4>
+            <pre id="trace-stderr-pre" class="code-pre"></pre>
+          </div>
+          <div class="sub-box">
+            <h4>Raw JSON Stdout</h4>
+            <pre id="trace-stdout-pre" class="code-pre"></pre>
+          </div>
+          <div class="sub-box">
+            <h4>Session Run History</h4>
+            <div id="history-table-wrap"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-dataset" class="tab-panel" role="tabpanel" hidden>
+        <div id="dataset-summary" class="kpi-grid"></div>
+        <div id="dataset-table-wrap" class="table-scroll"></div>
+      </div>
+
+      <div id="tab-architecture" class="tab-panel" role="tabpanel" hidden>
+        <div class="arch-grid">
+          <div class="sub-box">
+            <h4>Three-Layer Decoupled Architecture</h4>
+            <table class="data-table">
+              <thead>
+                <tr><th>Layer</th><th>Implementation</th><th>Responsibility</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>1. Web Interface</td>
+                  <td class="mono">HTML / CSS / JS</td>
+                  <td>Renders parameter controls from <span class="mono">registry.json</span> and visualizes typed <span class="mono">artifacts</span> blocks without language-specific UI code.</td>
+                </tr>
+                <tr>
+                  <td>2. Coordinator Server</td>
+                  <td class="mono">server.py (stdlib HTTP)</td>
+                  <td>Validates datasets &amp; parameters, lazily compiles compiled runtimes, spawns isolated subprocesses (<span class="mono">shell=False</span>), and captures latency/IPC.</td>
+                </tr>
+                <tr>
+                  <td>3. Application Modules</td>
+                  <td class="mono">Python 3 &amp; Java 21</td>
+                  <td>Standalone CLI executables reading CSV directly via <span class="mono">--input</span> and <span class="mono">--params</span> and emitting standardized JSON on <span class="mono">stdout</span>.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="sub-box">
+            <h4>Execution Contract</h4>
+            <pre id="contract-pre" class="code-pre"></pre>
+          </div>
+        </div>
+        <div class="sub-box">
+          <h4>Active Module Registry (<span class="mono">modules/registry.json</span>)</h4>
+          <pre id="registry-pre" class="code-pre"></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

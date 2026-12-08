@@ -39,3 +39,17 @@ _Avoid_: Grid health, power condition
 **Data Quality Audit**:
 The classification of an operational data record reflecting whether its readings conform to physical grid capacities or required sanitization (e.g., deduplication or spike clamping).
 _Avoid_: Error log, data check
+
+## Data Mining Workbench
+
+**Application Module**:
+An independent, language-agnostic data mining executable registered in the workbench that executes a single mining method on a dataset and emits standardized results.
+_Avoid_: Plugin, worker, script, micro-app
+
+**Module Registry**:
+The authoritative catalog declaring each available **Application Module**, its runtime and compilation commands, and its configurable parameter schema.
+_Avoid_: Manifest, config list, plugin index
+
+**Execution Contract**:
+The uniform invocation and output protocol decoupling the coordinator and user interface from any individual **Application Module** runtime.
+_Avoid_: IPC spec, glue protocol, module API
