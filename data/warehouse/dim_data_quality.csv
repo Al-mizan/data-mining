@@ -1,0 +1,4 @@
+quality_key,quality_status,description
+1,Valid,Verified telemetry passing physical grid validation
+2,Outlier Clamped,Typo or corrupt spike clamped to physical line/grid rating
+3,Deduplicated,Duplicate timestamp resolved

@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>PGCB Data Mining Workbench — UI Preview</title>
+<style>
+  @page {
+    size: A4 landscape;
+    margin: 7mm 10mm;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #0F172A;
+    background: #FFFFFF;
+    font-size: 8.4pt;
+    line-height: 1.28;
+  }
+  .doc-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 2px solid #0F766E;
+    padding-bottom: 4px;
+    margin-bottom: 7px;
+  }
+  .doc-header h1 {
+    margin: 0;
+    font-size: 13pt;
+    color: #0F172A;
+  }
+  .doc-header p {
+    margin: 2px 0 0 0;
+    font-size: 8.2pt;
+    color: #475569;
+  }
+  .doc-meta {
+    font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace;
+    font-size: 7.8pt;
+    color: #0F766E;
+    background: #F0FDFA;
+    border: 1px solid #99F6E4;
+    padding: 3px 8px;
+    border-radius: 4px;
+  }
+
+  /* Mockup Frame */
+  .ui-frame {
+    border: 1.5px solid #94A3B8;
+    border-radius: 7px;
+    overflow: hidden;
+    background: #F8FAFC;
+    margin-bottom: 7px;
+  }
+  .ui-topbar {
+    background: #FFFFFF;
+    border-bottom: 1px solid #CBD5E1;
+    padding: 5px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .ui-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ui-logo {
+    width: 24px;
+    height: 24px;
+    border-radius: 5px;
+    background: #0F766E;
+    color: #FFFFFF;
+    font-weight: 700;
+    font-size: 8.5pt;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: monospace;
+  }
+  .ui-title { font-weight: 700; font-size: 9.5pt; }
+  .ui-sub { font-size: 7.5pt; color: #475569; }
+  .ui-badges { display: flex; gap: 6px; font-size: 7.4pt; }
+  .pill {
+    padding: 2px 7px;
+    border-radius: 4px;
+    border: 1px solid #CBD5E1;
+    background: #F8FAFC;
+    font-family: monospace;
+  }
+  .pill-ok { border-color: #86EFAC; background: #F0FDF4; color: #166534; }
+
+  .ui-grid {
+    display: grid;
+    grid-template-columns: 255px 1fr;
+    gap: 8px;
+    padding: 8px;
+  }
+  .card {
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    border-radius: 6px;
+    padding: 7px;
+  }
+  .card-title {
+    font-size: 8.5pt;
+    font-weight: 700;
+    margin: 0 0 6px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .muted { color: #475569; font-weight: 400; font-size: 7.4pt; }
+
+  .mod-card {
+    border: 1px solid #CBD5E1;
+    border-radius: 5px;
+    padding: 7px;
+    margin-bottom: 6px;
+    background: #FFFFFF;
+  }
+  .mod-active {
+    border: 2px solid #0F766E;
+    background: #F0FDFA;
+  }
+  .mod-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 3px;
+  }
+  .badge-py {
+    background: #0F766E;
+    color: #FFFFFF;
+    font-size: 7pt;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 3px;
+  }
+  .badge-java {
+    background: #FEF3C7;
+    color: #92400E;
+    border: 1px solid #FCD34D;
+    font-size: 7pt;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 3px;
+  }
+  .mod-name { font-size: 8.2pt; font-weight: 700; }
+  .mod-desc { font-size: 7.2pt; color: #475569; margin-top: 2px; }
+
+  .param-row { margin-bottom: 6px; }
+  .param-lbl { font-size: 7.2pt; color: #475569; margin-bottom: 2px; display: block; }
+  .param-inp {
+    width: 100%;
+    border: 1px solid #CBD5E1;
+    background: #F8FAFC;
+    border-radius: 4px;
+    padding: 3px 6px;
+    font-size: 7.5pt;
+    color: #0F172A;
+  }
+  .param-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .cli-box {
+    background: #F8FAFC;
+    border: 1px solid #CBD5E1;
+    border-radius: 4px;
+    padding: 5px 6px;
+    font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace;
+    font-size: 6.7pt;
+    color: #1E293B;
+    word-break: break-all;
+    margin-bottom: 7px;
+  }
+  .btn-exec {
+    width: 100%;
+    background: #0F766E;
+    color: #FFFFFF;
+    text-align: center;
+    padding: 6px;
+    border-radius: 5px;
+    font-weight: 700;
+    font-size: 8.2pt;
+  }
+
+  /* Right Workspace */
+  .tabs {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #CBD5E1;
+    margin: -9px -9px 9px -9px;
+    padding: 6px 10px 0 10px;
+    background: #F8FAFC;
+  }
+  .tab-list { display: flex; gap: 12px; font-size: 7.8pt; }
+  .tab-item { padding-bottom: 5px; color: #475569; }
+  .tab-active {
+    color: #0F172A;
+    font-weight: 700;
+    border-bottom: 2px solid #0F766E;
+  }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 7px;
+  }
+  .kpi {
+    border: 1px solid #CBD5E1;
+    background: #F8FAFC;
+    border-radius: 5px;
+    padding: 4px 7px;
+  }
+  .kpi-label { font-size: 7pt; color: #475569; }
+  .kpi-val { font-size: 10.5pt; font-weight: 700; font-family: monospace; margin-top: 1px; }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 7px;
+    margin-bottom: 6px;
+  }
+  .sub-box {
+    border: 1px solid #CBD5E1;
+    border-radius: 5px;
+    padding: 5px 6px;
+  }
+  .sub-box h4 { margin: 0 0 5px 0; font-size: 8pt; }
+  table.cm {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 7.5pt;
+  }
+  table.cm th, table.cm td {
+    border-bottom: 1px solid #E2E8F0;
+    padding: 4px 5px;
+  }
+  table.cm th { color: #475569; font-weight: 600; text-align: left; }
+  .mono { font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace; }
+  .pre-tree {
+    margin: 0;
+    padding: 6px;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 4px;
+    font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace;
+    font-size: 6.9pt;
+    line-height: 1.35;
+  }
+
+  /* Summary Footer */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 10px;
+  }
+  table.arch {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 7.6pt;
+  }
+  table.arch th, table.arch td {
+    border: 1px solid #CBD5E1;
+    padding: 4px 7px;
+    text-align: left;
+  }
+  table.arch th { background: #F1F5F9; font-weight: 700; }
+  .note-box {
+    border: 1px solid #CBD5E1;
+    background: #F8FAFC;
+    border-radius: 5px;
+    padding: 7px 9px;
+    font-size: 7.7pt;
+  }
+  .note-box strong { color: #0F766E; }
+</style>
+</head>
+<body>
+  <div class="doc-header">
+    <div>
+      <h1>UI Preview: Multi-Language Data Mining Execution Interface</h1>
+      <p>Proposed web workbench design for executing individual Python &amp; Java modules on the reduced PGCB dataset</p>
+    </div>
+    <div class="doc-meta">Dataset: pgcb_lab_100.csv (100 rows × 6 attributes)</div>
+  </div>
+
+  <!-- Main Interface Visual Preview -->
+  <div class="ui-frame">
+    <div class="ui-topbar">
+      <div class="ui-brand">
+        <div class="ui-logo">DM</div>
+        <div>
+          <div class="ui-title">PGCB Data Mining Workbench</div>
+          <div class="ui-sub">Multi-language individual module execution interface · Experiment 5</div>
+        </div>
+      </div>
+      <div class="ui-badges">
+        <span class="pill">pgcb_lab_100.csv (100 × 6)</span>
+        <span class="pill pill-ok">Python 3 Ready</span>
+        <span class="pill pill-ok">Java 21 Compiled</span>
+      </div>
+    </div>
+
+    <div class="ui-grid">
+      <!-- Left Rail -->
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <div class="card">
+          <div class="card-title">Application Modules <span class="muted mono">registry.json</span></div>
+          <div class="mod-card mod-active">
+            <div class="mod-head">
+              <span class="badge-py">Python</span>
+              <span class="muted mono">Classification</span>
+            </div>
+            <div class="mod-name">Grid Load-Shedding Classifier</div>
+            <div class="mod-desc">Hybrid C4.5 Decision Tree &amp; Naive Bayes predicting binary Load Shedding.</div>
+          </div>
+          <div class="mod-card" style="margin-bottom:0;">
+            <div class="mod-head">
+              <span class="badge-java">Java</span>
+              <span class="muted mono">Association Rules</span>
+            </div>
+            <div class="mod-name">Dispatch Apriori Rule Miner</div>
+            <div class="mod-desc">Apriori itemset mining with PGCB domain discretization (Support, Confidence, Lift).</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Module Parameters <span class="muted">Dynamic schema</span></div>
+          <div class="param-row">
+            <span class="param-lbl">Classifier Algorithm</span>
+            <div class="param-inp">Hybrid C4.5 Decision Tree ▾</div>
+          </div>
+          <div class="param-row">
+            <span class="param-lbl">Evaluation Protocol</span>
+            <div class="param-inp">10-Fold Stratified Cross-Validation ▾</div>
+          </div>
+          <div class="param-2col param-row">
+            <div>
+              <span class="param-lbl">Min Leaf</span>
+              <div class="param-inp mono">4</div>
+            </div>
+            <div>
+              <span class="param-lbl">Max Depth</span>
+              <div class="param-inp mono">4</div>
+            </div>
+          </div>
+          <span class="param-lbl">Subprocess Command Preview</span>
+          <div class="cli-box">python3 classifier.py --input ../../data/processed/pgcb_lab_100.csv --params '{"algorithm":"decision_tree","eval_mode":"cv_10"}'</div>
+          <div class="btn-exec">Execute Module</div>
+        </div>
+      </div>
+
+      <!-- Right Workspace -->
+      <div class="card">
+        <div class="tabs">
+          <div class="tab-list">
+            <span class="tab-item tab-active">Results &amp; Metrics</span>
+            <span class="tab-item">Execution Trace (IPC)</span>
+            <span class="tab-item">Dataset (pgcb_lab_100.csv)</span>
+            <span class="tab-item">System Architecture</span>
+          </div>
+          <span class="muted mono" style="padding-bottom:4px;">Last run: python_classifier · 38 ms · exit 0</span>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-label">Accuracy (10-Fold CV)</div>
+            <div class="kpi-val">89.0%</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Cohen's Kappa</div>
+            <div class="kpi-val">0.758</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Recall (Yes)</div>
+            <div class="kpi-val">85.7%</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Subprocess Time</div>
+            <div class="kpi-val">38 ms</div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="sub-box">
+            <h4>Confusion Matrix (N = 100)</h4>
+            <table class="cm">
+              <thead>
+                <tr><th>Actual \ Predicted</th><th style="text-align:center;">No</th><th style="text-align:center;">Yes</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Actual: No (65)</td><td class="mono" style="text-align:center;font-weight:700;background:#F0FDF4;">59 (TN)</td><td class="mono" style="text-align:center;">6 (FP)</td></tr>
+                <tr><td>Actual: Yes (35)</td><td class="mono" style="text-align:center;">5 (FN)</td><td class="mono" style="text-align:center;font-weight:700;background:#F0FDF4;">30 (TP)</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="sub-box">
+            <h4>Induced Decision Tree Rules (Python Module)</h4>
+            <pre class="pre-tree">coal_ratio &lt;= 14.8:
+|   demand_mw &lt;= 10150.0: No (56.0 / 2.0)
+|   demand_mw &gt;  10150.0:
+|   |   season = Monsoon: Yes (6.0 / 1.0)
+|   |   season != Monsoon: No (5.0 / 1.0)
+coal_ratio &gt; 14.8:
+|   gas_ratio &lt;= 61.5: Yes (28.0 / 2.0)
+|   gas_ratio &gt;  61.5: No (5.0 / 1.0)</pre>
+          </div>
+        </div>
+
+        <div class="sub-box">
+          <h4>Java Apriori View (Alternate Tab Output — Support / Confidence / Lift)</h4>
+          <table class="cm">
+            <thead>
+              <tr><th>Antecedent (LHS)</th><th>Consequent (RHS)</th><th style="text-align:right;">Support</th><th style="text-align:right;">Confidence</th><th style="text-align:right;">Lift</th></tr>
+            </thead>
+            <tbody class="mono">
+              <tr><td>demand=High/Peak, coal=High (&gt;20%)</td><td><b>load_shedding=Yes</b></td><td style="text-align:right;">24%</td><td style="text-align:right;">92%</td><td style="text-align:right;">2.63</td></tr>
+              <tr><td>gas_ratio=Low (&lt;50%), coal=High (&gt;20%)</td><td><b>load_shedding=Yes</b></td><td style="text-align:right;">19%</td><td style="text-align:right;">86%</td><td style="text-align:right;">2.46</td></tr>
+              <tr><td>gas_ratio=High (&gt;65%), coal=Minimal (&lt;5%)</td><td><b>load_shedding=No</b></td><td style="text-align:right;">34%</td><td style="text-align:right;">94%</td><td style="text-align:right;">1.45</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Short Summary Footer for Paper -->
+  <div class="summary-grid">
+    <table class="arch">
+      <thead>
+        <tr><th>System Layer</th><th>Technology</th><th>Responsibility</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1. Web Interface</td><td>HTML / CSS / JS</td><td>Selects module, validates parameters, renders confusion matrices, rules, and IPC logs.</td></tr>
+        <tr><td>2. Coordinator Server</td><td>Python HTTP (<span class="mono">server.py</span>)</td><td>Reads <span class="mono">registry.json</span>, spawns isolated child processes, measures latency, parses JSON stdout.</td></tr>
+        <tr><td>3. Language Modules</td><td>Python &amp; Java (extensible)</td><td>Independent CLI binaries (<span class="mono">classifier.py</span>, <span class="mono">AprioriModule.java</span>) reading CSV directly.</td></tr>
+      </tbody>
+    </table>
+
+    <div class="note-box">
+      <strong>Uniform Module Execution Contract:</strong> Every standalone language module implements the same CLI interface:
+      <span class="mono">--input &lt;csv&gt; --params &lt;json&gt;</span> and writes standardized JSON to <span class="mono">stdout</span>.
+      This decouples the UI from algorithm language runtimes, allowing new modules (e.g., C++ K-Means or Node.js Regression) to be added solely via <span class="mono">registry.json</span>.
+    </div>
+  </div>
+</body>
+</html>

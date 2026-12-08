@@ -1,0 +1,92 @@
+
+=== Classifier model (full training set) ===
+
+J48 pruned tree
+------------------
+
+demand_level = Medium: No (432.0/19.0)
+demand_level = Peak: Yes (72.0/10.0)
+demand_level = High
+|   time_period = Afternoon
+|   |   season = Summer: No (17.0/4.0)
+|   |   season = Monsoon: No (19.0/5.0)
+|   |   season = Winter: Yes (2.0)
+|   |   season = Post-Monsoon: Yes (9.0/2.0)
+|   time_period = Evening: No (79.0/11.0)
+|   time_period = Night: No (42.0/10.0)
+|   time_period = Morning
+|   |   season = Summer: No (14.0/5.0)
+|   |   season = Monsoon
+|   |   |   weekend = Weekday
+|   |   |   |   operational_peak = Off-Peak: Yes (14.0/5.0)
+|   |   |   |   operational_peak = Day Peak: No (4.0/1.0)
+|   |   |   |   operational_peak = Evening Peak: Yes (0.0)
+|   |   |   weekend = Weekend: No (2.0)
+|   |   season = Winter: Yes (4.0)
+|   |   season = Post-Monsoon: No (2.0/1.0)
+demand_level = Low: No (288.0)
+
+Number of Leaves  : 	16
+
+Size of the tree : 	22
+
+
+Time taken to build model: 0.18 seconds
+
+Time taken to test model on training data: 0.01 seconds
+
+=== Error on training data ===
+
+Correctly Classified Instances         927               92.7    %
+Incorrectly Classified Instances        73                7.3    %
+Kappa statistic                          0.6568
+Mean absolute error                      0.1197
+Root mean squared error                  0.2446
+Relative absolute error                 49.5945 %
+Root relative squared error             70.4988 %
+Total Number of Instances             1000     
+
+
+=== Detailed Accuracy By Class ===
+
+                 TP Rate  FP Rate  Precision  Recall   F-Measure  MCC      ROC Area  PRC Area  Class
+                 0.980    0.400    0.938      0.980    0.958      0.668    0.917     0.978     No
+                 0.600    0.020    0.832      0.600    0.697      0.668    0.917     0.707     Yes
+Weighted Avg.    0.927    0.347    0.923      0.927    0.922      0.668    0.917     0.940     
+
+
+=== Confusion Matrix ===
+
+   a   b   <-- classified as
+ 843  17 |   a = No
+  56  84 |   b = Yes
+
+Time taken to perform cross-validation: 0.04 seconds
+
+
+=== Stratified cross-validation ===
+
+Correctly Classified Instances         901               90.1    %
+Incorrectly Classified Instances        99                9.9    %
+Kappa statistic                          0.5183
+Mean absolute error                      0.139 
+Root mean squared error                  0.2735
+Relative absolute error                 57.5888 %
+Root relative squared error             78.8174 %
+Total Number of Instances             1000     
+
+
+=== Detailed Accuracy By Class ===
+
+                 TP Rate  FP Rate  Precision  Recall   F-Measure  MCC      ROC Area  PRC Area  Class
+                 0.971    0.529    0.919      0.971    0.944      0.534    0.875     0.973     No
+                 0.471    0.029    0.725      0.471    0.571      0.534    0.875     0.583     Yes
+Weighted Avg.    0.901    0.459    0.892      0.901    0.892      0.534    0.875     0.918     
+
+
+=== Confusion Matrix ===
+
+   a   b   <-- classified as
+ 835  25 |   a = No
+  74  66 |   b = Yes
+

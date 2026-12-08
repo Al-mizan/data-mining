@@ -1,0 +1,111 @@
+{
+  "dataset_default": "data/processed/pgcb_lab_100.csv",
+  "contract": {
+    "cli_pattern": "<runtime_cmd> --input <csv_path> --params <json_string>",
+    "output_format": "JSON on stdout conforming to {module_id, language, method, metrics, artifacts, details}"
+  },
+  "modules": [
+    {
+      "id": "python_classifier",
+      "name": "PGCB Grid Load-Shedding Classifier",
+      "method": "Classification",
+      "language": "Python",
+      "runtime": "python3",
+      "description": "Standalone Python module implementing Hybrid C4.5 Decision Tree (gain ratio with numeric thresholds) and Hybrid Naive Bayes (categorical + Gaussian) on pgcb_lab_100.csv.",
+      "working_dir": "modules/python_classifier",
+      "source_file": "modules/python_classifier/classifier.py",
+      "compile_cmd": null,
+      "run_cmd": ["python3", "classifier.py"],
+      "parameters": [
+        {
+          "name": "algorithm",
+          "label": "Classifier Algorithm",
+          "type": "select",
+          "options": ["decision_tree", "naive_bayes"],
+          "default": "decision_tree"
+        },
+        {
+          "name": "eval_mode",
+          "label": "Evaluation Protocol",
+          "type": "select",
+          "options": ["cv_10", "split_70_30"],
+          "default": "cv_10"
+        },
+        {
+          "name": "min_samples_leaf",
+          "label": "Min Samples per Leaf (Tree)",
+          "type": "number",
+          "min": 2,
+          "max": 20,
+          "step": 1,
+          "default": 4
+        },
+        {
+          "name": "max_depth",
+          "label": "Max Tree Depth",
+          "type": "number",
+          "min": 1,
+          "max": 8,
+          "step": 1,
+          "default": 4
+        }
+      ]
+    },
+    {
+      "id": "java_apriori",
+      "name": "PGCB Dispatch Association Rule Miner",
+      "method": "Association Rules",
+      "language": "Java",
+      "runtime": "java",
+      "description": "Standalone Java Apriori implementation with PGCB domain discretization (Power Demand, Gas Ratio, Coal Ratio) generating support, confidence, and lift rules.",
+      "working_dir": "modules/java_apriori",
+      "source_file": "modules/java_apriori/AprioriModule.java",
+      "binary_file": "modules/java_apriori/AprioriModule.class",
+      "compile_cmd": ["javac", "AprioriModule.java"],
+      "run_cmd": ["java", "AprioriModule"],
+      "parameters": [
+        {
+          "name": "min_support",
+          "label": "Minimum Support",
+          "type": "number",
+          "min": 0.05,
+          "max": 0.60,
+          "step": 0.05,
+          "default": 0.15
+        },
+        {
+          "name": "min_confidence",
+          "label": "Minimum Confidence",
+          "type": "number",
+          "min": 0.30,
+          "max": 0.99,
+          "step": 0.05,
+          "default": 0.70
+        },
+        {
+          "name": "binning",
+          "label": "Numeric Discretization",
+          "type": "select",
+          "options": ["domain", "quantile"],
+          "default": "domain"
+        },
+        {
+          "name": "target_filter",
+          "label": "Rule Consequent Filter",
+          "type": "select",
+          "options": ["all", "load_shedding_only", "load_shedding_yes"],
+          "default": "load_shedding_only"
+        },
+        {
+          "name": "max_rules",
+          "label": "Max Rules Returned",
+          "type": "number",
+          "min": 5,
+          "max": 50,
+          "step": 5,
+          "default": 20
+        }
+      ]
+    }
+  ]
+}

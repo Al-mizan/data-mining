@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>PGCB Data Mining Workbench — Mobile UI Preview</title>
+<style>
+  @page {
+    size: A4 landscape;
+    margin: 7mm 10mm;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #0F172A;
+    background: #FFFFFF;
+    font-size: 8.2pt;
+    line-height: 1.3;
+  }
+  .doc-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 2px solid #0F766E;
+    padding-bottom: 4px;
+    margin-bottom: 9px;
+  }
+  .doc-header h1 { margin: 0; font-size: 12.5pt; color: #0F172A; }
+  .doc-header p { margin: 2px 0 0 0; font-size: 8pt; color: #475569; }
+  .doc-meta {
+    font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace;
+    font-size: 7.6pt;
+    color: #0F766E;
+    background: #F0FDFA;
+    border: 1px solid #99F6E4;
+    padding: 3px 8px;
+    border-radius: 4px;
+  }
+
+  .phones-stage {
+    display: grid;
+    grid-template-columns: 1fr 1fr 225px;
+    gap: 12px;
+    align-items: stretch;
+  }
+
+  /* Phone Frame */
+  .phone-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .phone-caption {
+    font-size: 8pt;
+    font-weight: 700;
+    color: #334155;
+    margin-bottom: 5px;
+    text-align: center;
+  }
+  .phone {
+    width: 100%;
+    max-width: 295px;
+    border: 2.5px solid #1E293B;
+    border-radius: 18px;
+    background: #F8FAFC;
+    overflow: hidden;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+  .notch-bar {
+    background: #0F172A;
+    color: #E2E8F0;
+    font-size: 6.8pt;
+    padding: 4px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: monospace;
+  }
+  .notch-pill {
+    width: 48px;
+    height: 6px;
+    background: #334155;
+    border-radius: 99px;
+  }
+
+  .m-topbar {
+    background: #FFFFFF;
+    border-bottom: 1px solid #CBD5E1;
+    padding: 6px 9px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .m-brand { display: flex; align-items: center; gap: 6px; }
+  .m-logo {
+    width: 20px; height: 20px;
+    border-radius: 4px;
+    background: #0F766E;
+    color: #FFFFFF;
+    font-weight: 700;
+    font-size: 7pt;
+    display: flex; align-items: center; justify-content: center;
+    font-family: monospace;
+  }
+  .m-title { font-weight: 700; font-size: 8pt; }
+  .m-sub { font-size: 6.5pt; color: #475569; }
+  .m-pill {
+    font-family: monospace;
+    font-size: 6.4pt;
+    padding: 2px 5px;
+    border-radius: 4px;
+    border: 1px solid #86EFAC;
+    background: #F0FDF4;
+    color: #166534;
+  }
+
+  .m-body {
+    padding: 7px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+  }
+  .m-card {
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
+    border-radius: 7px;
+    padding: 6px 7px;
+  }
+  .m-card-title {
+    font-size: 7.4pt;
+    font-weight: 700;
+    margin-bottom: 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .muted { color: #64748B; font-weight: 400; font-size: 6.6pt; }
+  .mono { font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace; }
+
+  .m-mod {
+    border: 1px solid #CBD5E1;
+    border-radius: 5px;
+    padding: 5px 6px;
+    margin-bottom: 4px;
+    background: #FFFFFF;
+  }
+  .m-mod.active {
+    border: 1.5px solid #0F766E;
+    background: #F0FDFA;
+  }
+  .m-mod-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px; }
+  .badge-py {
+    background: #0F766E; color: #FFFFFF;
+    font-size: 6.3pt; font-weight: 700;
+    padding: 1px 5px; border-radius: 3px;
+  }
+  .badge-java {
+    background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D;
+    font-size: 6.3pt; font-weight: 700;
+    padding: 1px 5px; border-radius: 3px;
+  }
+  .m-mod-name { font-size: 7.4pt; font-weight: 700; }
+  .m-mod-desc { font-size: 6.4pt; color: #475569; margin-top: 1px; }
+
+  .m-lbl { font-size: 6.5pt; color: #475569; display: block; margin-bottom: 1.5px; }
+  .m-inp {
+    border: 1px solid #CBD5E1;
+    background: #F8FAFC;
+    border-radius: 4px;
+    padding: 3px 5px;
+    font-size: 6.9pt;
+    margin-bottom: 4px;
+  }
+  .m-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .m-cli {
+    background: #F8FAFC;
+    border: 1px solid #CBD5E1;
+    border-radius: 4px;
+    padding: 4px 5px;
+    font-family: monospace;
+    font-size: 6.1pt;
+    word-break: break-all;
+    margin-bottom: 5px;
+  }
+  .m-btn {
+    background: #0F766E;
+    color: #FFFFFF;
+    text-align: center;
+    padding: 5px;
+    border-radius: 5px;
+    font-weight: 700;
+    font-size: 7.4pt;
+  }
+
+  /* Screen 2: Results */
+  .m-tabs {
+    display: flex;
+    gap: 8px;
+    border-bottom: 1px solid #CBD5E1;
+    padding: 4px 7px 0 7px;
+    background: #FFFFFF;
+    font-size: 6.8pt;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .m-tab { padding-bottom: 4px; color: #64748B; }
+  .m-tab.active { color: #0F172A; font-weight: 700; border-bottom: 2px solid #0F766E; }
+
+  .m-kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .m-kpi {
+    border: 1px solid #CBD5E1;
+    background: #F8FAFC;
+    border-radius: 5px;
+    padding: 4px 6px;
+  }
+  .m-kpi-lbl { font-size: 6.3pt; color: #475569; }
+  .m-kpi-val { font-size: 9.5pt; font-weight: 700; font-family: monospace; }
+
+  table.m-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 6.5pt;
+  }
+  table.m-tbl th, table.m-tbl td {
+    border-bottom: 1px solid #E2E8F0;
+    padding: 3px 4px;
+    text-align: left;
+  }
+  table.m-tbl th { color: #475569; font-weight: 600; }
+  .m-pre {
+    margin: 0;
+    padding: 4px 5px;
+    background: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 4px;
+    font-family: monospace;
+    font-size: 6.1pt;
+    line-height: 1.3;
+  }
+
+  /* Right Notes Column */
+  .notes-col {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 20px;
+  }
+  .note-card {
+    border: 1px solid #CBD5E1;
+    background: #F8FAFC;
+    border-radius: 6px;
+    padding: 8px;
+    font-size: 7.4pt;
+  }
+  .note-card h3 {
+    margin: 0 0 4px 0;
+    font-size: 8pt;
+    color: #0F766E;
+  }
+  .note-card ul {
+    margin: 0;
+    padding-left: 14px;
+  }
+  .note-card li { margin-bottom: 3px; }
+</style>
+</head>
+<body>
+  <div class="doc-header">
+    <div>
+      <h1>Mobile UI Preview: Multi-Language Data Mining Workbench</h1>
+      <p>Responsive 375px mobile viewport showing stacked module controls (left) and output inspection (right)</p>
+    </div>
+    <div class="doc-meta">pgcb_lab_100.csv · 100 rows × 6 attributes</div>
+  </div>
+
+  <div class="phones-stage">
+    <!-- Mobile Screen 1: Controls & Execution -->
+    <div class="phone-wrap">
+      <div class="phone-caption">Screen A — Module &amp; Parameter Controls</div>
+      <div class="phone">
+        <div class="notch-bar"><span>9:41</span><span class="notch-pill"></span><span>100%</span></div>
+        <div class="m-topbar">
+          <div class="m-brand">
+            <div class="m-logo">DM</div>
+            <div>
+              <div class="m-title">PGCB Workbench</div>
+              <div class="m-sub">Exp 5 · Multi-language UI</div>
+            </div>
+          </div>
+          <span class="m-pill">Py · Java</span>
+        </div>
+
+        <div class="m-body">
+          <div class="m-card">
+            <div class="m-card-title">Application Modules <span class="muted mono">registry.json</span></div>
+            <div class="m-mod active">
+              <div class="m-mod-row">
+                <span class="badge-py">Python</span>
+                <span class="muted mono">Classification</span>
+              </div>
+              <div class="m-mod-name">Grid Load-Shedding Classifier</div>
+              <div class="m-mod-desc">Hybrid C4.5 Decision Tree &amp; Naive Bayes</div>
+            </div>
+            <div class="m-mod" style="margin-bottom:0;">
+              <div class="m-mod-row">
+                <span class="badge-java">Java</span>
+                <span class="muted mono">Association Rules</span>
+              </div>
+              <div class="m-mod-name">Dispatch Apriori Rule Miner</div>
+              <div class="m-mod-desc">Apriori itemsets with domain binning</div>
+            </div>
+          </div>
+
+          <div class="m-card">
+            <div class="m-card-title">Module Parameters <span class="muted">pgcb_lab_100.csv</span></div>
+            <span class="m-lbl">Classifier Algorithm</span>
+            <div class="m-inp">Hybrid C4.5 Decision Tree ▾</div>
+            <span class="m-lbl">Evaluation Protocol</span>
+            <div class="m-inp">10-Fold Stratified CV ▾</div>
+            <div class="m-2col">
+              <div>
+                <span class="m-lbl">Min Leaf</span>
+                <div class="m-inp mono">4</div>
+              </div>
+              <div>
+                <span class="m-lbl">Max Depth</span>
+                <div class="m-inp mono">4</div>
+              </div>
+            </div>
+            <span class="m-lbl">Subprocess Command</span>
+            <div class="m-cli">python3 classifier.py --input pgcb_lab_100.csv --params '{"algorithm":"decision_tree"}'</div>
+            <div class="m-btn">Execute Module</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Screen 2: Results & Rules -->
+    <div class="phone-wrap">
+      <div class="phone-caption">Screen B — Results &amp; Evaluation View</div>
+      <div class="phone">
+        <div class="notch-bar"><span>9:41</span><span class="notch-pill"></span><span>100%</span></div>
+        <div class="m-topbar">
+          <div class="m-brand">
+            <div class="m-logo">DM</div>
+            <div>
+              <div class="m-title">PGCB Workbench</div>
+              <div class="m-sub">exit 0 · 38 ms</div>
+            </div>
+          </div>
+          <span class="m-pill">100 × 6</span>
+        </div>
+
+        <div class="m-tabs">
+          <span class="m-tab active">Results</span>
+          <span class="m-tab">Trace (IPC)</span>
+          <span class="m-tab">Dataset</span>
+          <span class="m-tab">Architecture</span>
+        </div>
+
+        <div class="m-body">
+          <div class="m-kpi-grid">
+            <div class="m-kpi">
+              <div class="m-kpi-lbl">Accuracy (10-CV)</div>
+              <div class="m-kpi-val">89.0%</div>
+            </div>
+            <div class="m-kpi">
+              <div class="m-kpi-lbl">Cohen's Kappa</div>
+              <div class="m-kpi-val">0.758</div>
+            </div>
+            <div class="m-kpi">
+              <div class="m-kpi-lbl">Recall (Yes)</div>
+              <div class="m-kpi-val">85.7%</div>
+            </div>
+            <div class="m-kpi">
+              <div class="m-kpi-lbl">Exec Time</div>
+              <div class="m-kpi-val">38 ms</div>
+            </div>
+          </div>
+
+          <div class="m-card">
+            <div class="m-card-title">Confusion Matrix <span class="muted mono">N = 100</span></div>
+            <table class="m-tbl">
+              <thead>
+                <tr><th>Actual \ Pred</th><th style="text-align:center;">No</th><th style="text-align:center;">Yes</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>No (65)</td><td class="mono" style="text-align:center;font-weight:700;background:#F0FDF4;">59 (TN)</td><td class="mono" style="text-align:center;">6 (FP)</td></tr>
+                <tr><td>Yes (35)</td><td class="mono" style="text-align:center;">5 (FN)</td><td class="mono" style="text-align:center;font-weight:700;background:#F0FDF4;">30 (TP)</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="m-card">
+            <div class="m-card-title">Induced Tree Rules <span class="muted">Python</span></div>
+            <pre class="m-pre">coal_ratio &lt;= 14.8:
+| demand_mw &lt;= 10150: No (56/2)
+| demand_mw &gt;  10150:
+| | season=Monsoon: Yes (6/1)
+| | season!=Monsoon: No (5/1)
+coal_ratio &gt; 14.8:
+| gas_ratio &lt;= 61.5: Yes (28/2)
+| gas_ratio &gt;  61.5: No (5/1)</pre>
+          </div>
+
+          <div class="m-card">
+            <div class="m-card-title">Java Apriori Snapshot <span class="muted">Lift</span></div>
+            <table class="m-tbl mono">
+              <tr><td>demand=Peak, coal=High ⇒ <b>Yes</b></td><td style="text-align:right;">2.63×</td></tr>
+              <tr><td>gas=High, coal=Min ⇒ <b>No</b></td><td style="text-align:right;">1.45×</td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Compact Design & Architecture Notes -->
+    <div class="notes-col">
+      <div class="note-card">
+        <h3>Mobile Layout Adaptation</h3>
+        <ul>
+          <li><b>Single-column flow:</b> Desktop rail + workspace stack vertically below <span class="mono">640px</span>.</li>
+          <li><b>2×2 KPI Grid:</b> Preserves scannability without shrinking numeric font sizes.</li>
+          <li><b>Scrollable Tab Bar:</b> Horizontally scrollable tabs prevent header wrapping.</li>
+          <li><b>Touch Targets:</b> Full-width module cards and <span class="mono">Execute Module</span> action button.</li>
+        </ul>
+      </div>
+
+      <div class="note-card">
+        <h3>Execution Contract</h3>
+        <p style="margin:0 0 5px 0;color:#475569;">
+          Both mobile and desktop views invoke the same Python HTTP coordinator (<span class="mono">server.py</span>), which spawns standalone <span class="mono">python3</span> or <span class="mono">java</span> processes via:
+        </p>
+        <div class="m-cli" style="margin-bottom:0;">--input &lt;csv&gt; --params &lt;json&gt; → JSON stdout</div>
+      </div>
+
+      <div class="note-card">
+        <h3>Reduced Dataset</h3>
+        <p style="margin:0;color:#475569;">
+          <b>File:</b> <span class="mono">pgcb_lab_100.csv</span><br/>
+          <b>Rows:</b> 100 (65 No / 35 Yes)<br/>
+          <b>Cols:</b> <span class="mono">season, time_period, demand_mw, gas_ratio, coal_ratio, load_shedding_class</span>
+        </p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,4 @@
+peak_key,peak_period_name,is_peak_window
+1,Day Peak,1
+2,Evening Peak,1
+3,Off-Peak,0
