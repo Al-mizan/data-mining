@@ -10,6 +10,7 @@ import time
 from pathlib import Path
 
 from decision_tree import (
+    _is_numeric_attr,
     classify,
     createModel,
     create_connection,
@@ -108,9 +109,11 @@ def tree_to_dot(tree):
             f'  {nid} [label="{node["attribute"]}", shape=ellipse, '
             f'style="filled", fillcolor="#ebf8ff", color="#2b6cb0"];'
         )
+        is_num = node.get("split_type") == "numeric"
         for val, child in node["branches"].items():
             cid = visit(child)
-            lines.append(f'  {nid} -> {cid} [label="= {val}"];')
+            edge_lbl = val if is_num else f"= {val}"
+            lines.append(f'  {nid} -> {cid} [label="{edge_lbl}"];')
         return nid
 
     visit(tree)
@@ -123,17 +126,20 @@ def main():
     trees_dir = base_dir / "trees"
     trees_dir.mkdir(parents=True, exist_ok=True)
 
-    csv_file = base_dir.parent / "exp3_j48_decision_tree" / "datasets" / "exp3_operational.csv"
-    arff_file = base_dir.parent / "exp3_j48_decision_tree" / "datasets" / "exp3_operational.arff"
-    db_file = base_dir / "exp4_operational.db"
+    csv_file = base_dir.parent.parent / "data" / "processed" / "pgcb_lab_100.csv"
+    arff_file = base_dir.parent.parent / "data" / "processed" / "pgcb_lab_100.arff"
+    db_file = base_dir / "exp4_pgcb_lab_100.db"
 
     columns, raw_records = read_csv_file(csv_file)
     target_col, feature_cols = columns[-1], columns[:-1]
-    conn, records = create_connection(db_file, columns, raw_records)
+    conn, records = create_connection(db_file, columns, raw_records, table_name="pgcb_lab_100")
     conn.close()
 
     attribute_values = {
-        col: list(dict.fromkeys(r[col] for r in records)) for col in feature_cols
+        col: "numeric"
+        if _is_numeric_attr(records, col)
+        else list(dict.fromkeys(r[col] for r in records))
+        for col in feature_cols
     }
 
     t0 = time.perf_counter()

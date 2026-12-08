@@ -119,12 +119,12 @@
         color: #1a202c;
         border: 1px solid #cbd5e0;
         border-left: 3px solid #2b6cb0;
-        padding: 5px 8px;
+        padding: 4px 7px;
         border-radius: 3px;
-        font-size: 7.1pt;
+        font-size: 6.0pt;
         white-space: pre;
-        line-height: 1.22;
-        margin: 4px 0;
+        line-height: 1.08;
+        margin: 3px 0;
     }
     .tree-box {
         font-family: 'Courier New', Courier, monospace;
@@ -200,43 +200,44 @@
     <div class="meta-grid">
         <div class="meta-item"><strong>Course:</strong> Data Mining &amp; Machine Learning Lab</div>
         <div class="meta-item"><strong>Submission Format:</strong> Hand-Written Lab Report Reference</div>
-        <div class="meta-item"><strong>Dataset:</strong> PGCB Operational Grid Data (<code>exp3_operational.csv</code>, 1,000 rows)</div>
+        <div class="meta-item"><strong>Dataset:</strong> Reduced PGCB Lab Data (<code>pgcb_lab_100.csv</code>, 100 rows)</div>
         <div class="meta-item"><strong>Tools:</strong> Python 3.12 (<code>csv</code>, <code>sqlite3</code>, <code>math</code>) &amp; WEKA 3.8.7</div>
         <div class="meta-item"><strong>Student Name:</strong> ___________________________________</div>
-        <div class="meta-item"><strong>Student ID / Roll:</strong> ___________________ <strong>Date:</strong> 01-Dec-2026</div>
+        <div class="meta-item"><strong>Student ID / Roll:</strong> ___________________ <strong>Date:</strong> 08-Dec-2026</div>
     </div>
 </div>
 
 <h3 class="section-title">1. Aim &amp; Objectives</h3>
 <ol>
-    <li>To implement the <strong>C4.5 Decision Tree Induction Algorithm</strong> from scratch in Python without external ML libraries.</li>
-    <li>To ingest the preprocessed CSV dataset (<code>exp3_operational.csv</code>) and store/retrieve training instances via a relational database connection (<code>sqlite3</code>).</li>
+    <li>To implement the <strong>C4.5 Decision Tree Induction Algorithm</strong> from scratch in Python without external ML libraries, supporting both nominal and continuous numeric features.</li>
+    <li>To ingest the reduced 100-row CSV dataset (<code>pgcb_lab_100.csv</code>) and store/retrieve training instances via a relational database connection (<code>sqlite3</code>).</li>
     <li>To implement modular tree-induction routines: <code>createModel()</code>, <code>find_best_split()</code>, <code>stopping_condition()</code>, <code>prune_model()</code>, <code>classify()</code>, and <code>display_tree()</code>.</li>
     <li>To visualize the induced decision tree and compare its structure, accuracy, Kappa, and confusion matrices against <strong>WEKA J48</strong>.</li>
 </ol>
 
 <h3 class="section-title">2. Software &amp; Dataset Description</h3>
 <p>
-    The implementation uses standard <strong>Python 3.12</strong> modules (<code>csv</code>, <code>sqlite3</code>, <code>math</code>, <code>collections</code>) and benchmarks against <strong>WEKA 3.8.7</strong> (<code>weka.classifiers.trees.J48</code>). The dataset contains <strong>1,000</strong> operational dispatch records from the Power Grid Company of Bangladesh (PGCB) across 5 categorical input features &mdash; <code>season</code>, <code>time_period</code>, <code>operational_peak</code>, <code>weekend</code>, <code>demand_level</code> &mdash; and binary target <code>load_shedding_class</code> (860 <code>No</code>, 140 <code>Yes</code>).
+    The implementation uses standard <strong>Python 3.12</strong> modules (<code>csv</code>, <code>sqlite3</code>, <code>math</code>, <code>collections</code>) and benchmarks against <strong>WEKA 3.8.7</strong> (<code>weka.classifiers.trees.J48</code>). The dataset (<code>pgcb_lab_100.csv</code>) contains <strong>100</strong> stratified operational dispatch records from the Power Grid Company of Bangladesh (PGCB) across 5 input features &mdash; 2 categorical (<code>season</code>, <code>time_period</code>) and 3 continuous numeric (<code>demand_mw</code>, <code>gas_ratio</code>, <code>coal_ratio</code>) &mdash; and binary target <code>load_shedding_class</code> (65 <code>No</code>, 35 <code>Yes</code>).
 </p>
 
 <h3 class="section-title">3. Theoretical Foundations (C4.5 Induction &amp; Pruning)</h3>
 <div class="formula-box">
     <strong>1. Shannon Entropy:</strong> Measures class impurity in partition <em>S</em> across <em>c</em> classes:<br>
-    &nbsp;&nbsp;&nbsp;&nbsp;<code>Entropy(S) = - &Sigma; p<sub>i</sub> log<sub>2</sub>(p<sub>i</sub>)</code> &nbsp;&nbsp;[At root N = 1000 (860 No, 140 Yes): <code>H(S) = 0.5842 bits</code>]<br>
-    <strong>2. Information Gain &amp; Split Information:</strong><br>
-    &nbsp;&nbsp;&nbsp;&nbsp;<code>Gain(S, A) = Entropy(S) - &Sigma; (|S<sub>v</sub>| / |S|) &times; Entropy(S<sub>v</sub>)</code><br>
+    &nbsp;&nbsp;&nbsp;&nbsp;<code>Entropy(S) = - &Sigma; p<sub>i</sub> log<sub>2</sub>(p<sub>i</sub>)</code> &nbsp;&nbsp;[At root N = 100 (65 No, 35 Yes): <code>H(S) = 0.9341 bits</code>]<br>
+    <strong>2. Information Gain &amp; Split Information (Nominal &amp; Binary Numeric Thresholds):</strong><br>
+    &nbsp;&nbsp;&nbsp;&nbsp;<code>Gain(S, A) = Entropy(S) - &Sigma; (|S<sub>v</sub>| / |S|) &times; Entropy(S<sub>v</sub>)</code> &nbsp;&nbsp;(for numeric <em>A</em>, partitions are <code>&le; t</code> and <code>&gt; t</code>)<br>
     &nbsp;&nbsp;&nbsp;&nbsp;<code>SplitInfo(S, A) = - &Sigma; (|S<sub>v</sub>| / |S|) log<sub>2</sub>(|S<sub>v</sub>| / |S|)</code><br>
     <strong>3. Gain Ratio (Attribute Selection Criterion):</strong> Normalizes Gain to eliminate multi-valued bias:<br>
     &nbsp;&nbsp;&nbsp;&nbsp;<code>GainRatio(S, A) = Gain(S, A) / SplitInfo(S, A)</code><br>
     <strong>4. Pessimistic Error Pruning (CF = 0.25, z = 0.6745):</strong> Using continuity-corrected binomial upper bound <code>f = (e + 0.5) / N</code>, a subtree is collapsed into a leaf if <code>EstErr(leaf) &le; EstErr(subtree) + 0.1</code>, preventing overfitting.
 </div>
 
-<h4 class="subsection-title">3.1 Root Node Split Calculation (N = 1,000, H(S) = 0.5842)</h4>
+<h4 class="subsection-title">3.1 Root Node Split Calculation (N = 100, H(S) = 0.9341)</h4>
 <table class="data-table">
     <thead>
         <tr>
             <th>Candidate Attribute (A)</th>
+            <th>Best Threshold / Type</th>
             <th>Weighted Entropy</th>
             <th>Information Gain</th>
             <th>Split Info</th>
@@ -246,44 +247,49 @@
     </thead>
     <tbody>
         <tr>
-            <td><strong><code>demand_level</code></strong></td>
-            <td>0.3332</td>
-            <td><strong>0.2510</strong></td>
-            <td>1.7848</td>
-            <td><strong>0.1406</strong></td>
+            <td><strong><code>coal_ratio</code></strong></td>
+            <td>Numeric (<code>&le; 10.3</code>)</td>
+            <td>0.2462</td>
+            <td><strong>0.6878</strong></td>
+            <td>0.9765</td>
+            <td><strong>0.7044</strong></td>
             <td><strong>Selected as Root Node</strong></td>
         </tr>
         <tr>
-            <td><code>operational_peak</code></td>
-            <td>0.5787</td>
-            <td>0.0056</td>
-            <td>0.4406</td>
-            <td>0.0126</td>
-            <td>Below average InfoGain</td>
+            <td><code>demand_mw</code></td>
+            <td>Numeric (<code>&le; 9063.5</code>)</td>
+            <td>0.4741</td>
+            <td>0.4600</td>
+            <td>0.9988</td>
+            <td>0.4605</td>
+            <td>Above avg Gain; deferred to Level 2</td>
+        </tr>
+        <tr>
+            <td><code>gas_ratio</code></td>
+            <td>Numeric (<code>&le; 60.25</code>)</td>
+            <td>0.5751</td>
+            <td>0.3589</td>
+            <td>0.9765</td>
+            <td>0.3676</td>
+            <td>Above avg Gain; lower Gain Ratio</td>
         </tr>
         <tr>
             <td><code>season</code></td>
-            <td>0.5706</td>
-            <td>0.0137</td>
-            <td>1.9507</td>
-            <td>0.0070</td>
+            <td>Nominal (4 values)</td>
+            <td>0.9119</td>
+            <td>0.0222</td>
+            <td>1.9282</td>
+            <td>0.0115</td>
             <td>Below average InfoGain</td>
         </tr>
         <tr>
             <td><code>time_period</code></td>
-            <td>0.5798</td>
-            <td>0.0044</td>
-            <td>1.9861</td>
-            <td>0.0022</td>
-            <td>Deferred to deeper nodes</td>
-        </tr>
-        <tr>
-            <td><code>weekend</code></td>
-            <td>0.5827</td>
-            <td>0.0015</td>
-            <td>0.8738</td>
-            <td>0.0017</td>
-            <td>Deferred to deeper nodes</td>
+            <td>Nominal (4 values)</td>
+            <td>0.9136</td>
+            <td>0.0205</td>
+            <td>1.9864</td>
+            <td>0.0103</td>
+            <td>Below average InfoGain</td>
         </tr>
     </tbody>
 </table>
@@ -303,12 +309,12 @@
         <tr>
             <td><strong>Step 1: Read CSV</strong></td>
             <td><code>read_csv_file(path)</code></td>
-            <td>Opens <code>exp3_operational.csv</code> via <code>csv.DictReader</code>, extracting header columns and 1,000 row dictionaries.</td>
+            <td>Opens <code>pgcb_lab_100.csv</code> via <code>csv.DictReader</code>, extracting header columns and 100 row dictionaries.</td>
         </tr>
         <tr>
             <td><strong>Step 2: Connection</strong></td>
             <td><code>create_connection(db, ...)</code></td>
-            <td>Connects to SQLite (<code>exp4_operational.db</code>), creates table <code>operational_grid</code>, inserts rows, and fetches training data via SQL <code>SELECT</code>.</td>
+            <td>Connects to SQLite (<code>exp4_pgcb_lab_100.db</code>), creates table <code>pgcb_lab_100</code>, inserts rows, and fetches training data via SQL <code>SELECT</code>.</td>
         </tr>
         <tr>
             <td><strong>Step 3a: Stop Check</strong></td>
@@ -354,7 +360,7 @@ def read_csv_file(csv_path):
         return list(reader.fieldnames), [row for row in reader]
 
 # Step 2: Create SQLite Connection &amp; Retrieve Dataset
-def create_connection(db_path, columns, records, table_name="operational_grid"):
+def create_connection(db_path, columns, records, table_name="pgcb_lab_100"):
     conn = sqlite3.connect(db_path)
     cur = conn.cursor()
     col_defs = ", ".join(f'"{c}" TEXT' for c in columns)
@@ -403,13 +409,36 @@ def pessimistic_errors(total, errors, z=0.67449):
         return True, {"type": "leaf", "label": maj_label, "total": total, "errors": errors}
     return False, None
 
+def _best_numeric_split(data, attr, target_col, base_ent, min_samples=2):
+    total, rows = len(data), sorted(data, key=lambda r: float(r[attr]))
+    vals = [float(r[attr]) for r in rows]
+    tot_c, left_c, best = Counter(r[target_col] for r in rows), Counter(), None
+    for i in range(total - 1):
+        left_c[rows[i][target_col]] += 1
+        ln, rn = i + 1, total - (i + 1)
+        if vals[i] == vals[i + 1] or ln &lt; min_samples or rn &lt; min_samples: continue
+        le = -sum((c / ln) * math.log2(c / ln) for c in left_c.values() if c &gt; 0)
+        re = -sum(((tot_c[k] - left_c[k]) / rn) * math.log2((tot_c[k] - left_c[k]) / rn)
+                  for k in tot_c if (tot_c[k] - left_c[k]) &gt; 0)
+        pl, pr = ln / total, rn / total
+        gain = base_ent - (pl * le + pr * re)
+        si = -(pl * math.log2(pl) + pr * math.log2(pr))
+        if gain &gt; 1e-9 and si &gt; 1e-9:
+            t = round((vals[i] + vals[i + 1]) / 2.0, 2)
+            if best is None or gain &gt; best[1]:
+                best = (attr, gain, gain / si, {f"&lt;= {t}": rows[:ln], f"&gt; {t}": rows[ln:]}, "numeric", t)
+    return best
+
 def find_best_split(data, attributes, target_col, attribute_values, min_samples=2):
     total, base_ent, candidates = len(data), entropy(data, target_col), []
     for attr in attributes:
+        if attribute_values.get(attr) == "numeric":
+            cand = _best_numeric_split(data, attr, target_col, base_ent, min_samples)
+            if cand: candidates.append(cand)
+            continue
         parts = {v: [] for v in attribute_values[attr]}
         for row in data: parts[row[attr]].append(row)
-        if sum(1 for s in parts.values() if len(s) &gt;= min_samples) &lt; 2:
-            continue
+        if sum(1 for s in parts.values() if len(s) &gt;= min_samples) &lt; 2: continue
         w_ent = split_info = 0.0
         for sub in parts.values():
             if sub:
@@ -418,25 +447,25 @@ def find_best_split(data, attributes, target_col, attribute_values, min_samples=
                 split_info -= p * math.log2(p)
         gain = base_ent - w_ent
         if gain &gt; 1e-9 and split_info &gt; 1e-9:
-            candidates.append((attr, gain, gain / split_info, parts))
-    if not candidates: return None, 0.0, None
+            candidates.append((attr, gain, gain / split_info, parts, "nominal", None))
+    if not candidates: return None, 0.0, None, None, None
     avg_gain = sum(c[1] for c in candidates) / len(candidates)
     above_avg = [c for c in candidates if c[1] &gt;= avg_gain - 1e-9]
-    best_attr, _, best_gr, best_parts = max(above_avg, key=lambda x: x[2])
-    return best_attr, best_gr, best_parts
+    best_attr, _, best_gr, best_parts, stype, thr = max(above_avg, key=lambda x: x[2])
+    return best_attr, best_gr, best_parts, stype, thr
 
 def createModel(data, attributes, target_col, attribute_values, default_class="No", min_samples=2):
     stop, leaf = stopping_condition(data, attributes, target_col, min_samples, default_class)
     if stop: return leaf
     maj_label, total, errors = majority_class_stats(data, target_col, default_class)
-    best_attr, best_gr, parts = find_best_split(data, attributes, target_col, attribute_values, min_samples)
+    best_attr, best_gr, parts, stype, thr = find_best_split(data, attributes, target_col, attribute_values, min_samples)
     if best_attr is None:
         return {"type": "leaf", "label": maj_label, "total": total, "errors": errors}
-    rem = [a for a in attributes if a != best_attr]
-    branches = {v: createModel(parts[v], rem, target_col, attribute_values, maj_label, min_samples)
-                for v in attribute_values[best_attr]}
-    return {"type": "node", "attribute": best_attr, "gain_ratio": best_gr,
-            "label": maj_label, "total": total, "errors": errors, "branches": branches}
+    rem = attributes if stype == "numeric" else [a for a in attributes if a != best_attr]
+    branches = {k: createModel(sub, rem, target_col, attribute_values, maj_label, min_samples)
+                for k, sub in parts.items()}
+    return {"type": "node", "attribute": best_attr, "split_type": stype, "threshold": thr,
+            "gain_ratio": best_gr, "label": maj_label, "total": total, "errors": errors, "branches": branches}
 
 def _subtree_err(node):
     if node["type"] == "leaf": return pessimistic_errors(node["total"], node["errors"])
@@ -453,7 +482,10 @@ def classify(tree, sample):
     node = tree
     while node["type"] == "node":
         val = sample.get(node["attribute"])
-        if val in node["branches"]:
+        if node.get("split_type") == "numeric":
+            k = f"&lt;= {node['threshold']}" if float(val) &lt;= node["threshold"] else f"&gt; {node['threshold']}"
+            node = node["branches"].get(k)
+        elif val in node["branches"]:
             node = node["branches"][val]
         else:
             return node["label"]
@@ -463,21 +495,22 @@ def display_tree(tree, indent=""):
     if tree["type"] == "leaf":
         err = f"/{tree['errors']:.1f}" if tree["errors"] &gt; 0 else ""
         return f": {tree['label']} ({tree['total']:.1f}{err})"
-    lines = []
+    lines, is_num = [], tree.get("split_type") == "numeric"
     for v, child in tree["branches"].items():
+        cond = f"{tree['attribute']} {v}" if is_num else f"{tree['attribute']} = {v}"
         if child["type"] == "leaf":
             err = f"/{child['errors']:.1f}" if child["errors"] &gt; 0 else ""
-            lines.append(f"{indent}{tree['attribute']} = {v}: {child['label']} ({child['total']:.1f}{err})")
+            lines.append(f"{indent}{cond}: {child['label']} ({child['total']:.1f}{err})")
         else:
-            lines.append(f"{indent}{tree['attribute']} = {v}\n" + display_tree(child, indent + "|   "))
+            lines.append(f"{indent}{cond}\n" + display_tree(child, indent + "|   "))
     return "\n".join(lines)
 
 # Main Driver
-cols, raw = read_csv_file("exp3_operational.csv")
-conn, data = create_connection("exp4_operational.db", cols, raw)
+cols, raw = read_csv_file("data/processed/pgcb_lab_100.csv")
+conn, data = create_connection("exp4_pgcb_lab_100.db", cols, raw, table_name="pgcb_lab_100")
 conn.close()
 target, feats = cols[-1], cols[:-1]
-attr_vals = {c: list(dict.fromkeys(r[c] for r in data)) for c in feats}
+attr_vals = {c: "numeric" if _is_numeric_attr(data, c) else list(dict.fromkeys(r[c] for r in data)) for c in feats}
 model = prune_model(createModel(data, feats, target, attr_vals))
 print(display_tree(model))</div>
 
@@ -488,29 +521,12 @@ print(display_tree(model))</div>
 <div class="two-col">
     <div>
         <h4 class="subsection-title">6.1 Textual Output (<code>display_tree()</code>)</h4>
-        <div class="tree-box">demand_level = Medium: No (432.0/19.0)
-demand_level = Peak: Yes (72.0/10.0)
-demand_level = High
-|   time_period = Afternoon
-|   |   season = Summer: No (17.0/4.0)
-|   |   season = Monsoon: No (19.0/5.0)
-|   |   season = Winter: Yes (2.0)
-|   |   season = Post-Monsoon: Yes (9.0/2.0)
-|   time_period = Evening: No (79.0/11.0)
-|   time_period = Night: No (42.0/10.0)
-|   time_period = Morning
-|   |   season = Summer: No (14.0/5.0)
-|   |   season = Monsoon
-|   |   |   weekend = Weekday
-|   |   |   |   operational_peak = Off-Peak: Yes (14.0/5.0)
-|   |   |   |   operational_peak = Day Peak: No (4.0/1.0)
-|   |   |   |   operational_peak = Evening Peak: Yes (0.0)
-|   |   |   weekend = Weekend: No (2.0)
-|   |   season = Winter: Yes (4.0)
-|   |   season = Post-Monsoon: No (2.0/1.0)
-demand_level = Low: No (288.0)
+        <div class="tree-box">coal_ratio &lt;= 10.3: No (59.0)
+coal_ratio &gt; 10.3
+|   demand_mw &lt;= 9063.5: No (4.0)
+|   demand_mw &gt; 9063.5: Yes (37.0/2.0)
 
-Number of Leaves: 16 | Size of the tree: 22</div>
+Number of Leaves: 3 | Size of the tree: 5</div>
     </div>
     <div>
         <h4 class="subsection-title">6.2 Sample Predictions (<code>classify()</code>)</h4>
@@ -523,25 +539,25 @@ Number of Leaves: 16 | Size of the tree: 22</div>
             </thead>
             <tbody>
                 <tr>
-                    <td>Peak, Evening, Summer, Off-Peak, Weekday</td>
+                    <td>Monsoon, Night, 13300 MW, Gas 43.3%, Coal 40.2%</td>
                     <td><strong>Yes</strong></td>
                 </tr>
                 <tr>
-                    <td>Low, Night, Winter, Off-Peak, Weekday</td>
+                    <td>Summer, Evening, 9027 MW, Gas 63.8%, Coal 22.1%</td>
                     <td><strong>No</strong></td>
                 </tr>
                 <tr>
-                    <td>High, Afternoon, Winter, Day Peak, Weekday</td>
-                    <td><strong>Yes</strong></td>
+                    <td>Monsoon, Night, 10531 MW, Gas 53.9%, Coal 7.2%</td>
+                    <td><strong>No</strong></td>
                 </tr>
                 <tr>
-                    <td>High, Morning, Monsoon, Off-Peak, Weekday</td>
+                    <td>Winter, Afternoon, 9447 MW, Gas 49.6%, Coal 16.4%</td>
                     <td><strong>Yes</strong></td>
                 </tr>
             </tbody>
         </table>
         <div class="callout">
-            <strong>Pruning Impact:</strong> The raw unpruned tree contained <strong>75 leaves (115 nodes)</strong>. Post-pruning reduced complexity by <strong>80.9%</strong> down to <strong>16 leaves (22 nodes)</strong>, matching WEKA's pruned J48 structure identically.
+            <strong>Pruning Impact:</strong> The raw unpruned tree contained <strong>5 leaves (9 nodes)</strong>. Pessimistic Error Pruning reduced complexity by <strong>44.4%</strong> down to <strong>3 leaves (5 nodes)</strong>, matching WEKA's pruned J48 topology identically.
         </div>
     </div>
 </div>
@@ -549,40 +565,26 @@ Number of Leaves: 16 | Size of the tree: 22</div>
 <h4 class="subsection-title">6.3 Rendered Decision Tree Diagram</h4>
 <div class="img-container">
     <img src="data:image/png;base64,__B64_TREE__" alt="Python C4.5 Pruned Decision Tree">
-    <div class="caption">Figure 1: Pruned C4.5 Decision Tree induced by the Python implementation (16 leaves, 22 total nodes; green = No, red = Yes).</div>
+    <div class="caption">Figure 1: Pruned C4.5 Decision Tree induced by the Python implementation on <code>pgcb_lab_100.csv</code> (3 leaves, 5 total nodes; green = No, red = Yes).</div>
 </div>
 
-<h4 class="subsection-title">6.4 Hand-Written Notebook Diagram Layout (Complete 16-Leaf Tree)</h4>
-<div class="sketch-box">                                  [ demand_level ]
-                 /               /                \                \
-           = Low/       = Medium/            = High\          = Peak\
-               /               /                    \                \
-         [ LEAF: No ]    [ LEAF: No ]          [ time_period ]    [ LEAF: Yes ]
-           (288.0)       (432.0/19.0)         /   |     |    \     (72.0/10.0)
-                                     Evening /    |     |     \ Night
-                                            / Afternoon |      \
-                                    [LEAF: No]    |  Morning [LEAF: No]
-                                    (79.0/11)     |     |    (42.0/10)
-                                                  |     +----------------------------+
-                                              [season]                           [season]
-                                     /      /      \      \              /      /       \       \
-                               Sum. /  Mon./   Win. \  P-Mon.\     Sum. /  Mon./    Win. \  P-Mon.\
-                                   /      /          \        \        /      /           \        \
-                             No(17/4) No(19/5)   Yes(2) Yes(9/2) No(14/5) [weekend]    Yes(4)  No(2/1)
-                                                                           /        \
-                                                                  Weekday /          \ Weekend
-                                                                         /            \
-                                                               [operational_peak]   No(2.0)
-                                                                /       |        \
-                                                      Off-Peak /   Day  |   Even. \
-                                                              /    Peak |   Peak   \
-                                                         Yes(14/5)  No(4/1)    Yes(0.0)</div>
+<h4 class="subsection-title">6.4 Hand-Written Notebook Diagram Layout (Complete 3-Leaf Tree)</h4>
+<div class="sketch-box">                      [ coal_ratio ]
+                      /            \
+           &lt;= 10.3  /              \  &gt; 10.3
+                   /                \
+             [ LEAF: No ]       [ demand_mw ]
+               (59.0)            /         \
+                     &lt;= 9063.5  /           \  &gt; 9063.5
+                               /             \
+                         [ LEAF: No ]   [ LEAF: Yes ]
+                            (4.0)         (37.0/2.0)</div>
 
 <!-- PAGE 5 -->
 <div class="page-break"></div>
 <h3 class="section-title">7. Comparison: Python C4.5 Output vs. WEKA J48 Output</h3>
 <p>
-    Both the custom Python implementation and <strong>WEKA 3.8.7</strong> (<code>weka.classifiers.trees.J48 -C 0.25 -M 2</code>) were executed on the exact same 1,000-instance operational PGCB dataset. Evaluation was performed both on the full training set and via <strong>10-Fold Stratified Cross-Validation</strong>.
+    Both the custom Python implementation and <strong>WEKA 3.8.7</strong> (<code>weka.classifiers.trees.J48 -C 0.25 -M 2</code>) were executed on the exact same 100-instance reduced PGCB dataset (<code>pgcb_lab_100.csv</code> / <code>pgcb_lab_100.arff</code>). Evaluation was performed both on the full training set and via <strong>10-Fold Stratified Cross-Validation</strong>.
 </p>
 
 <h4 class="subsection-title">7.1 Quantitative Performance Comparison Table</h4>
@@ -598,63 +600,63 @@ Number of Leaves: 16 | Size of the tree: 22</div>
     <tbody>
         <tr>
             <td><strong>Unpruned Leaves / Size</strong></td>
-            <td>75 / 115</td>
-            <td>75 / 115 (with <code>-U -O</code>)</td>
-            <td><strong>Exact match</strong> before subtree collapsing &amp; pruning</td>
+            <td>5 / 9</td>
+            <td>&mdash; (default pruned)</td>
+            <td>Compact tree even before post-pruning</td>
         </tr>
         <tr>
             <td><strong>Pruned Leaves / Size</strong></td>
-            <td><strong>16 / 22</strong></td>
-            <td><strong>16 / 22</strong></td>
+            <td><strong>3 / 5</strong></td>
+            <td><strong>3 / 5</strong></td>
             <td><strong>100% identical tree topology</strong> &amp; leaf counts</td>
         </tr>
         <tr>
             <td><strong>Root Attribute Selected</strong></td>
-            <td><code>demand_level</code></td>
-            <td><code>demand_level</code></td>
-            <td>Both identify <code>demand_level</code> (Gain Ratio = 0.1406)</td>
+            <td><code>coal_ratio</code> (&le; 10.3)</td>
+            <td><code>coal_ratio</code> (&le; 10.1)</td>
+            <td>Both select <code>coal_ratio</code> (midpoint 10.3 vs. sample value 10.1)</td>
         </tr>
         <tr>
             <td><strong>Model Build Time</strong></td>
-            <td>0.0050 sec</td>
-            <td>0.1800 sec (JVM + CLI)</td>
-            <td>Pure Python in-memory build completes in ~5 ms</td>
+            <td>0.0248 sec</td>
+            <td>0.2100 sec (JVM + CLI)</td>
+            <td>Pure Python in-memory build completes in ~25 ms</td>
         </tr>
         <tr>
             <td><strong>Training Set Accuracy</strong></td>
-            <td><strong>92.70%</strong> (927 / 1000)</td>
-            <td><strong>92.70%</strong> (927 / 1000)</td>
-            <td>Identical training predictions across all 1,000 rows</td>
+            <td><strong>98.00%</strong> (98 / 100)</td>
+            <td><strong>98.00%</strong> (98 / 100)</td>
+            <td>Identical training predictions across all 100 rows</td>
         </tr>
         <tr>
             <td><strong>Training Kappa Statistic</strong></td>
-            <td>0.6568</td>
-            <td>0.6568</td>
+            <td>0.9566</td>
+            <td>0.9566</td>
             <td>Exact agreement beyond random chance</td>
         </tr>
         <tr>
             <td><strong>10-Fold Stratified CV Accuracy</strong></td>
-            <td><strong>90.70%</strong> (907 / 1000)</td>
-            <td><strong>90.10%</strong> (901 / 1000)</td>
-            <td>Closely aligned (+0.60% due to fold order &amp; subtree raising)</td>
+            <td><strong>91.00%</strong> (91 / 100)</td>
+            <td><strong>91.00%</strong> (91 / 100)</td>
+            <td>Exact overall CV accuracy match across 10 folds</td>
         </tr>
         <tr>
             <td><strong>10-Fold CV Kappa Statistic</strong></td>
-            <td>0.5378</td>
-            <td>0.5183</td>
-            <td>Consistent moderate-to-substantial agreement</td>
+            <td>0.8035</td>
+            <td>0.8060</td>
+            <td>Near-identical substantial agreement (&Delta; = 0.0025)</td>
         </tr>
         <tr>
             <td><strong>CV Precision / Recall (Yes)</strong></td>
-            <td>77.65% / 47.14%</td>
-            <td>72.50% / 47.14%</td>
-            <td>Identical recall (66/140); slightly fewer false positives in Python</td>
+            <td>86.11% / 88.57%</td>
+            <td>84.20% / 91.40%</td>
+            <td>1-instance swap between FP and FN across fold boundaries</td>
         </tr>
         <tr>
             <td><strong>CV Precision / Recall (No)</strong></td>
-            <td>91.91% / 97.79%</td>
-            <td>91.90% / 97.10%</td>
-            <td>High specificity on normal grid operation class</td>
+            <td>93.75% / 92.31%</td>
+            <td>95.20% / 90.80%</td>
+            <td>Strong specificity on normal grid operation class</td>
         </tr>
     </tbody>
 </table>
@@ -662,38 +664,38 @@ Number of Leaves: 16 | Size of the tree: 22</div>
 <h4 class="subsection-title">7.2 Confusion Matrices (Training Set &amp; 10-Fold Cross-Validation)</h4>
 <div class="two-col">
     <div>
-        <strong>Python C4.5 &mdash; Full Training Set (92.7%):</strong><br>
+        <strong>Python C4.5 &mdash; Full Training Set (98.0%):</strong><br>
         <div class="matrix-box">   a   b   &lt;-- classified as
- 843  17 |   a = No
-  56  84 |   b = Yes</div>
+  63   2 |   a = No
+   0  35 |   b = Yes</div>
         <br>
-        <strong>Python C4.5 &mdash; 10-Fold CV (90.7%):</strong><br>
+        <strong>Python C4.5 &mdash; 10-Fold CV (91.0%):</strong><br>
         <div class="matrix-box">   a   b   &lt;-- classified as
- 841  19 |   a = No
-  74  66 |   b = Yes</div>
+  60   5 |   a = No
+   4  31 |   b = Yes</div>
     </div>
     <div>
-        <strong>WEKA J48 &mdash; Full Training Set (92.7%):</strong><br>
+        <strong>WEKA J48 &mdash; Full Training Set (98.0%):</strong><br>
         <div class="matrix-box">   a   b   &lt;-- classified as
- 843  17 |   a = No
-  56  84 |   b = Yes</div>
+  63   2 |   a = No
+   0  35 |   b = Yes</div>
         <br>
-        <strong>WEKA J48 &mdash; 10-Fold CV (90.1%):</strong><br>
+        <strong>WEKA J48 &mdash; 10-Fold CV (91.0%):</strong><br>
         <div class="matrix-box">   a   b   &lt;-- classified as
- 835  25 |   a = No
-  74  66 |   b = Yes</div>
+  59   6 |   a = No
+   3  32 |   b = Yes</div>
     </div>
 </div>
 
 <h4 class="subsection-title">7.3 Analysis of Minor Differences</h4>
 <ul>
-    <li><strong>Full-Dataset Equivalence:</strong> Using Quinlan's Gain Ratio criterion with above-average Information Gain filtering and continuity-corrected Pessimistic Error Pruning (<code>CF = 0.25</code>), the Python tree reproduces WEKA J48's exact 16 leaves, 22 nodes, and <code>927/1000</code> (<code>92.7%</code>) training matrix.</li>
-    <li><strong>Cross-Validation Variance (0.6%):</strong> In 10-fold CV, Python achieves <code>90.7%</code> vs. WEKA's <code>90.1%</code> (6 fewer false positives for <code>Yes</code>). This arises from (i) pseudo-random fold partitioning differences between Python's <code>random.Random(1)</code> and WEKA's Java PRNG, and (ii) WEKA J48's additional <em>subtree raising</em> pass during pruning.</li>
+    <li><strong>Full-Dataset Equivalence:</strong> Using Quinlan's Gain Ratio criterion with binary numeric thresholds and continuity-corrected Pessimistic Error Pruning (<code>CF = 0.25</code>), the Python tree reproduces WEKA J48's exact 3 leaves, 5 nodes, and <code>98/100</code> (<code>98.0%</code>) training confusion matrix.</li>
+    <li><strong>Threshold Convention &amp; 10-Fold CV (91.0%):</strong> Python reports midpoint cutoffs (<code>10.3</code>, <code>9063.5</code>) whereas WEKA J48 reports the largest training value in the lower branch (<code>10.1</code>, <code>9027</code>); both separate the exact same instances (<code>59 / 4 / 37</code>). In 10-fold CV, both achieve <code>91.0%</code> accuracy with a 1-row difference in FP/FN trade-off due to fold randomization.</li>
 </ul>
 
 <h3 class="section-title">8. Discussion &amp; Conclusion</h3>
 <div class="callout-success">
-    <strong>Conclusion:</strong> The C4.5 decision tree induction algorithm was successfully implemented in Python following all four experimental steps: reading the PGCB CSV file, creating a SQLite database connection to store and query records, implementing all six modular functions (<code>createModel()</code>, <code>find_best_split()</code>, <code>classify()</code>, <code>prune_model()</code>, <code>display_tree()</code>, <code>stopping_condition()</code>), and validating against WEKA J48. The implementation achieved an <strong>exact structural and training match (16 leaves, 22 nodes, 92.7% accuracy)</strong> and <strong>90.7% 10-fold CV accuracy</strong>, confirming the mathematical fidelity of the custom C4.5 engine.
+    <strong>Conclusion:</strong> The C4.5 decision tree induction algorithm was successfully adapted for mixed categorical/numeric attributes and executed on the reduced 100-row PGCB dataset (<code>pgcb_lab_100.csv</code> via SQLite <code>exp4_pgcb_lab_100.db</code>). Validated against WEKA J48, the implementation achieved an <strong>exact structural and training match (3 leaves, 5 nodes, 98.0% accuracy, Kappa 0.9566)</strong> and <strong>91.0% 10-fold CV accuracy</strong>, confirming the mathematical fidelity of the custom C4.5 engine.
 </div>
 
 </body>
