@@ -1,0 +1,15 @@
+digraph J48TreePruned {
+  rankdir=TB;
+  node [fontname="Helvetica", fontsize=11];
+  edge [fontname="Helvetica", fontsize=10];
+  N0 [label="coal_ratio", shape=ellipse, style="filled", fillcolor="#ebf8ff", color="#2b6cb0"];
+  N0->N1 [label="<= 10.1"];
+  N1 [label="No (59.0)", shape=box, style="filled,rounded", fillcolor="#c6f6d5", color="#2f855a"];
+  N0->N2 [label="> 10.1"];
+  N2 [label="demand_mw", shape=ellipse, style="filled", fillcolor="#ebf8ff", color="#2b6cb0"];
+  N2->N3 [label="<= 9027"];
+  N3 [label="No (4.0)", shape=box, style="filled,rounded", fillcolor="#c6f6d5", color="#2f855a"];
+  N2->N4 [label="> 9027"];
+  N4 [label="Yes (37.0/2.0)", shape=box, style="filled,rounded", fillcolor="#fed7d7", color="#c53030"];
+}
+

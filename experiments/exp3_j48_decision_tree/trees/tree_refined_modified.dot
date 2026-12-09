@@ -1,46 +1,15 @@
-digraph J48Tree {
-N0 [label="demand_level" ]
-N0->N1 [label="= Medium"]
-N1 [label="No (432.0/19.0)" shape=box style=filled ]
-N0->N2 [label="= Peak"]
-N2 [label="Yes (72.0/10.0)" shape=box style=filled ]
-N0->N3 [label="= High"]
-N3 [label="time_period" ]
-N3->N4 [label="= Afternoon"]
-N4 [label="season" ]
-N4->N5 [label="= Summer"]
-N5 [label="No (17.0/4.0)" shape=box style=filled ]
-N4->N6 [label="= Monsoon"]
-N6 [label="No (19.0/5.0)" shape=box style=filled ]
-N4->N7 [label="= Winter"]
-N7 [label="Yes (2.0)" shape=box style=filled ]
-N4->N8 [label="= Post-Monsoon"]
-N8 [label="Yes (9.0/2.0)" shape=box style=filled ]
-N3->N9 [label="= Evening"]
-N9 [label="No (79.0/11.0)" shape=box style=filled ]
-N3->N10 [label="= Night"]
-N10 [label="No (42.0/10.0)" shape=box style=filled ]
-N3->N11 [label="= Morning"]
-N11 [label="season" ]
-N11->N12 [label="= Summer"]
-N12 [label="No (14.0/5.0)" shape=box style=filled ]
-N11->N13 [label="= Monsoon"]
-N13 [label="weekend" ]
-N13->N14 [label="= Weekday"]
-N14 [label="operational_peak" ]
-N14->N15 [label="= Off-Peak"]
-N15 [label="Yes (14.0/5.0)" shape=box style=filled ]
-N14->N16 [label="= Day Peak"]
-N16 [label="No (4.0/1.0)" shape=box style=filled ]
-N14->N17 [label="= Evening Peak"]
-N17 [label="Yes (0.0)" shape=box style=filled ]
-N13->N18 [label="= Weekend"]
-N18 [label="No (2.0)" shape=box style=filled ]
-N11->N19 [label="= Winter"]
-N19 [label="Yes (4.0)" shape=box style=filled ]
-N11->N20 [label="= Post-Monsoon"]
-N20 [label="No (2.0/1.0)" shape=box style=filled ]
-N0->N21 [label="= Low"]
-N21 [label="No (288.0)" shape=box style=filled ]
+digraph J48TreePruned {
+  rankdir=TB;
+  node [fontname="Helvetica", fontsize=11];
+  edge [fontname="Helvetica", fontsize=10];
+  N0 [label="coal_ratio", shape=ellipse, style="filled", fillcolor="#ebf8ff", color="#2b6cb0"];
+  N0->N1 [label="<= 10.1"];
+  N1 [label="No (59.0)", shape=box, style="filled,rounded", fillcolor="#c6f6d5", color="#2f855a"];
+  N0->N2 [label="> 10.1"];
+  N2 [label="demand_mw", shape=ellipse, style="filled", fillcolor="#ebf8ff", color="#2b6cb0"];
+  N2->N3 [label="<= 9027"];
+  N3 [label="No (4.0)", shape=box, style="filled,rounded", fillcolor="#c6f6d5", color="#2f855a"];
+  N2->N4 [label="> 9027"];
+  N4 [label="Yes (37.0/2.0)", shape=box, style="filled,rounded", fillcolor="#fed7d7", color="#c53030"];
 }
 

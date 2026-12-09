@@ -1,48 +1,39 @@
-digraph J48Tree {
-N0 [label="coal_mw" ]
-N0->N1 [label="<= 840"]
-N1 [label="No (701.0)" shape=box style=filled ]
-N0->N2 [label="> 840"]
-N2 [label="demand_mw" ]
-N2->N3 [label="<= 12903"]
-N3 [label="demand_mw" ]
-N3->N4 [label="<= 8853"]
-N4 [label="No (61.0/3.0)" shape=box style=filled ]
-N3->N5 [label="> 8853"]
-N5 [label="liquid_fuel_mw" ]
-N5->N6 [label="<= 544"]
-N6 [label="coal_mw" ]
-N6->N7 [label="<= 3050"]
-N7 [label="No (22.0)" shape=box style=filled ]
-N6->N8 [label="> 3050"]
-N8 [label="liquid_fuel_mw" ]
-N8->N9 [label="<= 319"]
-N9 [label="Yes (3.0)" shape=box style=filled ]
-N8->N10 [label="> 319"]
-N10 [label="No (8.0/1.0)" shape=box style=filled ]
-N5->N11 [label="> 544"]
-N11 [label="cross_border_import_mw" ]
-N11->N12 [label="<= 732"]
-N12 [label="No (10.0)" shape=box style=filled ]
-N11->N13 [label="> 732"]
-N13 [label="liquid_fuel_mw" ]
-N13->N14 [label="<= 4200"]
-N14 [label="Yes (117.0/49.0)" shape=box style=filled ]
-N13->N15 [label="> 4200"]
-N15 [label="No (7.0)" shape=box style=filled ]
-N2->N16 [label="> 12903"]
-N16 [label="demand_mw" ]
-N16->N17 [label="<= 13739"]
-N17 [label="generation_mw" ]
-N17->N18 [label="<= 13215"]
-N18 [label="Yes (19.0)" shape=box style=filled ]
-N17->N19 [label="> 13215"]
-N19 [label="demand_mw" ]
-N19->N20 [label="<= 13410"]
-N20 [label="No (5.0)" shape=box style=filled ]
-N19->N21 [label="> 13410"]
-N21 [label="Yes (4.0/1.0)" shape=box style=filled ]
-N16->N22 [label="> 13739"]
-N22 [label="Yes (43.0)" shape=box style=filled ]
+digraph J48TreeUnpruned {
+  rankdir=TB;
+  node [fontname="Helvetica", fontsize=11];
+  edge [fontname="Helvetica", fontsize=10];
+  N0 [label="coal_ratio", shape=ellipse, style="filled", fillcolor="#ebf8ff", color="#2b6cb0"];
+  N0->N1 [label="<= 10.1"];
+  N1 [label="No (59.0)", shape=box, style="filled,rounded", fillcolor="#c6f6d5", color="#2f855a"];
+  N0->N2 [label="> 10.1"];
+  N2 [label="demand_mw", shape=ellipse, style="filled", fillcolor="#ebf8ff", color="#2b6cb0"];
+  N2->N3 [label="<= 9027"];
+  N3 [label="No (4.0)", shape=box, style="filled,rounded", fillcolor="#c6f6d5", color="#2f855a"];
+  N2->N4 [label="> 9027"];
+  N4 [label="season", shape=ellipse, style="filled", fillcolor="#ebf8ff", color="#2b6cb0"];
+  N4->N5 [label="= Winter"];
+  N5 [label="Yes (5.0)", shape=box, style="filled,rounded", fillcolor="#fed7d7", color="#c53030"];
+  N4->N6 [label="= Summer"];
+  N6 [label="time_period", shape=ellipse, style="filled", fillcolor="#ebf8ff", color="#2b6cb0"];
+  N6->N7 [label="= Night"];
+  N7 [label="Yes (5.0)", shape=box, style="filled,rounded", fillcolor="#fed7d7", color="#c53030"];
+  N6->N8 [label="= Morning"];
+  N8 [label="Yes (4.0)", shape=box, style="filled,rounded", fillcolor="#fed7d7", color="#c53030"];
+  N6->N9 [label="= Afternoon"];
+  N9 [label="demand_mw", shape=ellipse, style="filled", fillcolor="#ebf8ff", color="#2b6cb0"];
+  N9->N10 [label="<= 11700"];
+  N10 [label="No (1.0)", shape=box, style="filled,rounded", fillcolor="#c6f6d5", color="#2f855a"];
+  N9->N11 [label="> 11700"];
+  N11 [label="Yes (1.0)", shape=box, style="filled,rounded", fillcolor="#fed7d7", color="#c53030"];
+  N6->N12 [label="= Evening"];
+  N12 [label="Yes (0.0)", shape=box, style="filled,rounded", fillcolor="#fed7d7", color="#c53030"];
+  N4->N13 [label="= Monsoon"];
+  N13 [label="Yes (16.0)", shape=box, style="filled,rounded", fillcolor="#fed7d7", color="#c53030"];
+  N4->N14 [label="= Post-Monsoon"];
+  N14 [label="demand_mw", shape=ellipse, style="filled", fillcolor="#ebf8ff", color="#2b6cb0"];
+  N14->N15 [label="<= 10531"];
+  N15 [label="No (1.0)", shape=box, style="filled,rounded", fillcolor="#c6f6d5", color="#2f855a"];
+  N14->N16 [label="> 10531"];
+  N16 [label="Yes (4.0)", shape=box, style="filled,rounded", fillcolor="#fed7d7", color="#c53030"];
 }
 
